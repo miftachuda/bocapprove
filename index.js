@@ -1,9 +1,63 @@
+'use strict';
+const inquirer = require('inquirer');
 var axios = require('axios');
 const { JSDOM } = require('jsdom');
 var qs = require('qs');
 var moment = require('moment');
 let nowdate = moment().format("yyyy-MM-DD");
+const cc = require("node-console-colors");
+var password;
+var username;
+var unit;
+var delay;
+var pilihan;
+async function getInput() {
+    //var username = readlineSync.question('Input Username : ');
+    //var password = readlineSync.question('Input Password : ', {
+    //hideEchoBack: true // The typed text on screen is hidden by `*` (default).});
+    username = "aji.hidayat";
+    password = "passwordbaru2021-5"
+    unit = await inquirer
+        .prompt([
+            {
+                type: 'list',
+                name: 'unit',
+                message: 'Pilih unit yang di approve :',
+                choices: ['002', '021', '022', '023', '024', '025', '041', ''],
+                filter(val) {
+                    return val;
+                }
+            }
+        ])
+    delay = await inquirer
+        .prompt([
+            {
+                type: 'number',
+                name: 'delay',
+                message: 'Waktu delay atara approve :',
+                choices: ['002', '021', '022', '023', '024', '025', '041', ''],
+                filter(val) {
+                    return val;
+                }
+            }
+        ]).then((w) => {
+            return w.delay * 1000
+        })
+    pilihan = await inquirer
+        .prompt([
+            {
+                type: 'list',
+                name: 'shift',
+                message: 'Pilih shift diapprove :',
+                choices: ['00.00', '04.00', '08.00', '12.00', '16.00', '20.00'],
+                filter(val) {
+                    return val;
+                },
+            },
+        ])
 
+
+}
 
 async function getRequestToken() {
     var config = {
@@ -14,7 +68,7 @@ async function getRequestToken() {
         }
     };
     let response = await axios(config).catch(function (error) {
-        console.log("failed get token");
+        console.log(cc.set("fg_red", "failed get token"));
         return error
     });
     let dom = new JSDOM(response.data)
@@ -30,8 +84,8 @@ async function getASPsession(tokenbody, tokenheader) {
         'CompanyCode': '1010',
         'DomainName': 'pertamina',
         'GMTClient': '7',
-        'Password': 'passwordbaru2021-5',
-        'Username': 'aji.hidayat',
+        'Password': password,
+        'Username': username,
         '__RequestVerificationToken': tokenbody,
         'selectCC': '1010,pertamina'
     });
@@ -55,13 +109,17 @@ async function getASPsession(tokenbody, tokenheader) {
     };
 
     let response = await axios(config).catch(function (error) {
-        console.log("failed login to server");
+        console.log(cc.set("fg_red", "failed login to server"));
         return error;
     });
-    let asptoken = response.headers['set-cookie'][0].split("; ")[0]
+    let asptoken = (function () {
+
+        if (response.headers['set-cookie']) { return response.headers['set-cookie'][0].split("; ")[0] }
+        return null;
+    })()
     return asptoken;
 }
-async function getAllRecord(aspsession, unit) {
+async function getAllRecord(aspsession, unit, shift) {
     var data = qs.stringify({
         'columns[0][data]': 'recordTimestamp',
         'columns[0][name]': '',
@@ -133,7 +191,7 @@ async function getAllRecord(aspsession, unit) {
 
     let res = await axios(config)
         .catch(function (error) {
-            console.log("fail get all record");
+            console.log(cc.set("fg_red", "fail get all record"));
             return "Error"
         });
 
@@ -162,34 +220,53 @@ async function approval(aspssesion, equipdata) {
 
     return await axios(config)
         .catch(function (error) {
-            console.log("succes send approval");
+            console.log(cc.set("bg_green", "succes send approval"));
         });
 
 }
 async function main() {
-    var datas = '{"notes" : "","idEquipment" : "a94a72c7-eaaf-4ae4-b759-eb11a52ac809","idScheduleHistory" : "da67499c-8fc3-49d6-a205-862b05a2793c"}';
+    console.log(cc.set("fg_yellow", "Getting authentication sequence"))
     let data = await getRequestToken();
     let tokenbody = data.tokenbody
     let tokenheader = data.tokenheader
     let aspsession = await getASPsession(tokenbody, tokenheader)
-    let recordObj = await getAllRecord(aspsession, "021").then((res) => {
-        return res.data
-    })
-    recordObj.forEach(async (element) => {
-        let toapprove = {
-            "notes": "",
-            "idEquipment": element.idEquipment,
-            "idScheduleHistory": element.id
+    if (aspsession != null) {
+        console.log(cc.set("fg_green", "Success authentication"))
+        console.log(cc.set("fg_yellow", `Getting record unit ${unit.unit} time ${pilihan.shift}`))
+        let recordObj = await getAllRecord(aspsession, unit.unit).then((res) => {
+            var newData = res.data.filter((item) => {
+                return item.shift = pilihan.shift
+            })
+            return newData
+        })
+        console.log(cc.set("fg_white", `${recordObj.length} records received`))
+        for (const element of recordObj) {
+
+            console.log(cc.set("fg_green", `Sending Approval ${element.equipment}`))
+            let toapprove = {
+                "notes": "",
+                "idEquipment": element.idEquipment,
+                "idScheduleHistory": element.id
+            }
+            let json = JSON.stringify(toapprove)
+            // await approval(aspsession, json)
+            console.log(cc.set("fg_yellow", `waiting ${delay / 1000} seconds`))
+            function sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            await sleep(delay);
+
         }
-        let json = JSON.stringify(toapprove)
-        await approval(aspsession, json)
+    }
+    else console.log(cc.set("bg_red", "Problem With authentication".red))
 
-        setTimeout(() => {
-            console.log("waiting 5 seconds")
-        }, 5000)
-    });
 
-    setTimeout(() => { }, 800000)
 }
-main()
+(async function () {
+    await getInput()
+
+    await main()
+    console.log(cc.set("fg_green", "Done."))
+})()
 
