@@ -218,7 +218,7 @@ async function approval(aspssesion, equipdata) {
 
 }
 async function main() {
-    console.log("Starting 🚀🚀🚀")
+    console.log("Starting... ", ``)
     var date = Date.now()
     let { tokenbody, tokenheader } = await getRequestToken();
     let aspsession = await getASPsession(tokenbody, tokenheader)
@@ -235,7 +235,7 @@ async function main() {
                 return res.data
             }
         })
-        console.log(`${recordObj.length} equipment are going to approved`.bgWhite)
+        console.log(`${recordObj.length} equipment are going to approved`.bgWhite.black)
         for (const element of recordObj) {
             console.log(`Sending Approval`, `${element.equipment}`.green, `${element.shift}`.yellow)
             let toapprove = {
