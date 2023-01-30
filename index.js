@@ -8,7 +8,6 @@ let nowdate = moment().format("yyyy-MM-DD");
 const cc = require("node-console-colors");
 var username = "miftachul.huda";
 var password = "@syncfunti0n11"
-//var unit = ['002', '021', '022', '023', '024', '025', '041', 'All'];
 var delay = 2000;
 var pilihan;
 async function getInput() {
@@ -224,9 +223,9 @@ async function main() {
     let { tokenbody, tokenheader } = await getRequestToken();
     let aspsession = await getASPsession(tokenbody, tokenheader)
     if (aspsession != null) {
-        console.log(cc.set("fg_green", "Authentication Sucess"))
+        console.log("Authentication Sucess")
         let recordObj = await getAllRecord(aspsession).then((res) => {
-            console.log(cc.set("fg_white", `${res.data.length} equipment records received`))
+            console.log(`${res.data.length} equipment records received`)
             if (pilihan.shift !== "All") {
                 var newData = res.data.filter((item) => {
                     return item.shift === pilihan.shift
@@ -236,9 +235,9 @@ async function main() {
                 return res.data
             }
         })
-        console.log(cc.set("fg_white", `${recordObj.length} equipment are going to approved`))
+        console.log(`${recordObj.length} equipment are going to approved`)
         for (const element of recordObj) {
-            console.log(cc.set("fg_white", `Sending Approval ${element.equipment} ${element.shift}`))
+            console.log(`Sending Approval ${element.equipment} ${element.shift}`)
             let toapprove = {
                 "notes": "",
                 "idEquipment": element.idEquipment,
@@ -248,7 +247,7 @@ async function main() {
             await approval(aspsession, json).then((x => {
                 console.log(x.data.Message)
             }))
-            console.log(cc.set("fg_yellow", `waiting ${delay} ms`))
+            console.log("fg_yellow", `waiting ${delay} ms`)
             function sleep(ms) {
                 return new Promise(resolve => setTimeout(resolve, ms));
             }
@@ -256,9 +255,9 @@ async function main() {
 
         }
     }
-    else console.log(cc.set("bg_red", "Problem With authentication".red))
+    else console.log("Problem With authentication")
 
-    console.log(cc.set("fg_green", `Job Done, took ${(Date.now() - date) / 1000} Seconds 😍`))
+    console.log(`Job Done, took ${(Date.now() - date) / 1000} Seconds 😍`)
 }
 (async function () {
     await getInput()
