@@ -13,9 +13,9 @@ jobs:
       - name: Install Dependencies
         run: npm install
       - name: Bundling with esbuild
-        run: npx esbuild index.js --bundle --platform=node --external:canvas --outfile=dist/index.js
+        run: npx esbuild index.js --bundle --platform=node --external:canvas --outfile=dist/boc.js
       - name: Packaging with pkg
-        run: npx pkg --compress GZip -t node14-win dist/index.js
+        run: npx pkg --compress GZip -t node14-win dist/boc++.js
       - uses: actions/upload-artifact@v2
         with:
           name: distributables
