@@ -1,14 +1,14 @@
 'use strict';
 const inquirer = require('inquirer');
 var axios = require('axios');
-const { JSDOM } = require('jsdom');
 var qs = require('qs');
 var moment = require('moment');
 let nowdate = moment().format("yyyy-MM-DD");
-const cc = require("node-console-colors");
 var username = "miftachul.huda";
 var password = "@syncfunti0n11"
 var delay = 2000;
+const linkedom = require('linkedom')
+require('colors')
 var pilihan;
 async function getInput() {
     // username = readlineSync.question('Input Username : ');
@@ -75,7 +75,7 @@ async function getRequestToken() {
         }
     };
     let response = await callAxiosWithRetry(config, 0, "Failed Get Token")
-    let dom = new JSDOM(response.data)
+    let dom = linkedom.parseHTML(response.data)
     let tokenbody = dom.window.document.querySelectorAll('[name=__RequestVerificationToken]').item(0).value;
     let cookieheader = response.headers['set-cookie'][0]
     let tokenheader = cookieheader.split("; ")[0]
@@ -223,7 +223,7 @@ async function main() {
     let { tokenbody, tokenheader } = await getRequestToken();
     let aspsession = await getASPsession(tokenbody, tokenheader)
     if (aspsession != null) {
-        console.log("Authentication Sucess")
+        console.log("Authentication Success".bgGreen)
         let recordObj = await getAllRecord(aspsession).then((res) => {
             console.log(`${res.data.length} equipment records received`)
             if (pilihan.shift !== "All") {
@@ -235,9 +235,9 @@ async function main() {
                 return res.data
             }
         })
-        console.log(`${recordObj.length} equipment are going to approved`)
+        console.log(`${recordObj.length} equipment are going to approved`.bgWhite)
         for (const element of recordObj) {
-            console.log(`Sending Approval ${element.equipment} ${element.shift}`)
+            console.log(`Sending Approval`, `${element.equipment}`.green, `${element.shift}`.yellow)
             let toapprove = {
                 "notes": "",
                 "idEquipment": element.idEquipment,
@@ -245,9 +245,14 @@ async function main() {
             }
             let json = JSON.stringify(toapprove)
             await approval(aspsession, json).then((x => {
-                console.log(x.data.Message)
+                if (x.data.Message === "Access Denied") {
+                    console.log(x.data.Message.red)
+                } else {
+                    console.log(x.data.Message.green)
+                }
+
             }))
-            console.log("fg_yellow", `waiting ${delay} ms`)
+            console.log(`waiting ${delay} ms`.bgCyan)
             function sleep(ms) {
                 return new Promise(resolve => setTimeout(resolve, ms));
             }
@@ -255,12 +260,38 @@ async function main() {
 
         }
     }
-    else console.log("Problem With authentication")
+    else console.log("Problem With authentication".red)
 
-    console.log(`Job Done, took ${(Date.now() - date) / 1000} Seconds 😍`)
+    console.log(`Job Done, took only ${(Date.now() - date) / 1000} Seconds 😍`.blue)
 }
 (async function () {
+    console.log(`
+    ██████╗░░█████╗░░█████╗░  ░░░░░░░░░░░░░░
+    ██╔══██╗██╔══██╗██╔══██╗  ░░██╗░░░░██╗░░
+    ██████╦╝██║░░██║██║░░╚═╝  ██████╗██████╗
+    ██╔══██╗██║░░██║██║░░██╗  ╚═██╔═╝╚═██╔═╝
+    ██████╦╝╚█████╔╝╚█████╔╝  ░░╚═╝░░░░╚═╝░░
+    ╚═════╝░░╚════╝░░╚════╝░  ░░░░░░░░░░░░░░`.blue)
+    console.log("Welcome to BOC ++ Approver")
     await getInput()
     await main()
+    let rerun = await inquirer
+        .prompt([
+            {
+                type: 'list',
+                name: 'choice',
+                message: 'Rerun JOB ?:',
+                choices: ['YES', 'NO'],
+                filter(val) {
+                    return val;
+                }
+            }
+        ]).then((w) => {
+            return w.choice
+        })
+    if (rerun === "YES") {
+        await getInput()
+        await main()
+    }
 })()
 
