@@ -11,13 +11,11 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
-    "axios": "^0.25.0",
+    "axios": "^1.2.3",
     "colors": "^1.4.0",
     "inquirer": "^8.2.0",
     "jsdom": "^19.0.0",
     "moment": "^2.29.1",
-    "node-console-colors": "^1.1.4",
-    "qs": "^6.10.3",
-    "readline-sync": "^1.4.10"
+    "qs": "^6.10.3"
   }
 }
