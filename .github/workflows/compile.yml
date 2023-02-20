@@ -21,28 +21,45 @@ jobs:
           name: distributables
           path: dist/*
           if-no-files-found: error
-      - uses: actions/upload-artifact@v2
-        with:
-          name: executeable
-          path: '**/*.exe'
-          if-no-files-found: error
+#       - uses: actions/upload-artifact@v2
+#         with:
+#           name: executeable
+#           path: '**/*.exe'
+#           if-no-files-found: error
   publish:
     name: Publish a release
     runs-on: "ubuntu-18.04"
     needs:
       - pack
     steps:
-      - name: Get our distributables
-        uses: actions/download-artifact@v2
+      - name: Get Previous tag
+        id: previoustag
+        uses: 'WyriHaximus/github-action-get-previous-tag@v1'
+        env:
+         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with: 
+         fallback: 1.0.0
+      - name: 'Get next version'
+        id: monoversion
+        uses: "WyriHaximus/github-action-next-release-version@1.0.0"
         with:
-          name: executeable
-          path: exe
-
-      - name: Upload server release
-        uses: svenstaro/upload-release-action@v2
+         version: ${{ steps.previoustag.outputs.tag }}
+      - name: Release
+        uses: actions/create-release@v1
+        id: create_release
+        env:
+         GITHUB_TOKEN: ${{ github.token }}
         with:
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: '**/*.exe'
-          file_glob: true
-          tag: ${{ github.ref }}
-          overwrite: true
+         draft: false
+         prerelease: false
+         tag_name: ${{ steps.monoversion.outputs.version }}
+         release_name: Release ${{ steps.monoversion.outputs.version}}
+      - name: upload windows artifact
+        uses: actions/upload-release-asset@v1
+        env:
+         GITHUB_TOKEN: ${{ github.token }}
+        with:
+         upload_url: ${{ steps.create_release.outputs.upload_url }}
+         asset_path: ./boc++.exe
+         asset_name: boc++.exe
+         asset_content_type: application/exe
