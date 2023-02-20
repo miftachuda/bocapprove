@@ -6,7 +6,9 @@ jobs:
     name: bundling & packing
     runs-on: ubuntu-18.04
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v1
         with:
           node-version: 16.18.0
@@ -26,15 +28,6 @@ jobs:
 #           name: executeable
 #           path: '**/*.exe'
 #           if-no-files-found: error
-  publish:
-    name: Publish a release
-    runs-on: "ubuntu-18.04"
-    needs:
-      - pack
-    steps:
-      - uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
       - name: Get Previous tag
         id: previoustag
         uses: 'WyriHaximus/github-action-get-previous-tag@v1'
