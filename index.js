@@ -11,8 +11,8 @@ const linkedom = require('linkedom')
 require('colors')
 var pilihan;
 async function getInput() {
-    // username = readlineSync.question('Input Username : ');
-    //password = readlineSync.question('Input Password : ', {
+   username = readlineSync.question('Input Username : ');
+   password = readlineSync.question('Input Password : ', {
     //   hideEchoBack: true
     // })// The typed text on screen is hidden by `*` (default).});
 
