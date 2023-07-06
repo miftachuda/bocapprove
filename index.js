@@ -14,7 +14,10 @@ let rerun
 const readlineSync = require('readline-sync');
 
 async function getInput() {
-    // The typed text on screen is hidden by `*` (default).});
+    username = readlineSync.question('Input Username : ');
+    password = readlineSync.question('Input Password : ', {
+        hideEchoBack: true
+    })// The typed text on screen is hidden by `*` (default).});
 
     // unit = await inquirer
     //     .prompt([
