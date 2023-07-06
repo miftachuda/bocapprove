@@ -1,0 +1,20 @@
+name: build exe
+on:
+  workflow_dispatch:
+jobs:
+  pack:
+    name: bundling & packing
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get Previous tag
+        id: previoustag
+        uses: 'WyriHaximus/github-action-get-previous-tag@v1'
+        env:
+         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with: 
+         fallback: 1.0.0
+      - name: 'Get next version'
+        id: monoversion
+        uses: "WyriHaximus/github-action-next-release-version@1.0.0"
+        with:
+         version: ${{ steps.previoustag.outputs.tag }}
