@@ -10,11 +10,11 @@ var delay = 2000;
 const linkedom = require('linkedom')
 require('colors')
 var pilihan;
+let rerun
+const readlineSync = require('readline-sync');
+
 async function getInput() {
-    // username = readlineSync.question('Input Username : ');
-    //password = readlineSync.question('Input Password : ', {
-    //   hideEchoBack: true
-    // })// The typed text on screen is hidden by `*` (default).});
+    // The typed text on screen is hidden by `*` (default).});
 
     // unit = await inquirer
     //     .prompt([
@@ -263,19 +263,7 @@ async function main() {
     else console.log("Problem With authentication".red)
 
     console.log(`Job Done, took only ${(Date.now() - date) / 1000} Seconds 😍`.blue)
-}
-(async function () {
-    console.log(`
-    ██████╗░░█████╗░░█████╗░  ░░░░░░░░░░░░░░
-    ██╔══██╗██╔══██╗██╔══██╗  ░░██╗░░░░██╗░░
-    ██████╦╝██║░░██║██║░░╚═╝  ██████╗██████╗
-    ██╔══██╗██║░░██║██║░░██╗  ╚═██╔═╝╚═██╔═╝
-    ██████╦╝╚█████╔╝╚█████╔╝  ░░╚═╝░░░░╚═╝░░
-    ╚═════╝░░╚════╝░░╚════╝░  ░░░░░░░░░░░░░░`.blue)
-    console.log("Welcome to BOC ++ Approver")
-    await getInput()
-    await main()
-    let rerun = await inquirer
+    rerun = await inquirer
         .prompt([
             {
                 type: 'list',
@@ -289,6 +277,23 @@ async function main() {
         ]).then((w) => {
             return w.choice
         })
+}
+(async function () {
+    console.log(`
+    ██████╗░░█████╗░░█████╗░  ░░░░░░░░░░░░░░
+    ██╔══██╗██╔══██╗██╔══██╗  ░░██╗░░░░██╗░░
+    ██████╦╝██║░░██║██║░░╚═╝  ██████╗██████╗
+    ██╔══██╗██║░░██║██║░░██╗  ╚═██╔═╝╚═██╔═╝
+    ██████╦╝╚█████╔╝╚█████╔╝  ░░╚═╝░░░░╚═╝░░
+    ╚═════╝░░╚════╝░░╚════╝░  ░░░░░░░░░░░░░░`.blue)
+    console.log("Welcome to BOC ++ Approver")
+    username = readlineSync.question('Input Username : ');
+    password = readlineSync.question('Input Password : ', {
+        hideEchoBack: true
+    })
+    await getInput()
+    await main()
+
     if (rerun === "YES") {
         await getInput()
         await main()
