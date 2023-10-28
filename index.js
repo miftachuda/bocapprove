@@ -205,7 +205,8 @@ async function main() {
     let aspsession = await getASPsession(tokenbody, tokenheader)
     if (aspsession != null) {
         console.log("Authentication Success".bgGreen)
-        delay = await inquirer
+        async function kick(){
+            delay = await inquirer
         .prompt([
             {
                 type: 'number',
@@ -265,6 +266,28 @@ async function main() {
             await sleep(delay);
 
         }
+        console.log(`Job Done, took only ${(Date.now() - date) / 1000} Seconds 😍`.blue)
+        rerun = await inquirer
+    .prompt([
+        {
+            type: 'list',
+            name: 'choice',
+            message: 'Rerun JOB ?:',
+            choices: ['YES', 'NO'],
+            filter(val) {
+                return val;
+            }
+        }
+    ]).then((w) => {
+        return w.choice
+    })
+    if (rerun === "YES") {
+        await kick()
+        
+    }
+        }
+        
+    
     }
     else {
         
@@ -272,7 +295,6 @@ async function main() {
         await main();
 }
 
-    console.log(`Job Done, took only ${(Date.now() - date) / 1000} Seconds 😍`.blue)
     
 }
 (async function () {
@@ -290,22 +312,6 @@ async function main() {
     // })
     
     await main()
-    rerun = await inquirer
-    .prompt([
-        {
-            type: 'list',
-            name: 'choice',
-            message: 'Rerun JOB ?:',
-            choices: ['YES', 'NO'],
-            filter(val) {
-                return val;
-            }
-        }
-    ]).then((w) => {
-        return w.choice
-    })
-    if (rerun === "YES") {
-        await main()
-    }
+    
 })()
 
