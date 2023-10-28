@@ -305,7 +305,6 @@ async function main() {
         return w.choice
     })
     if (rerun === "YES") {
-        await getInput()
         await main()
     }
 })()
