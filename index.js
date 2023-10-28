@@ -14,10 +14,11 @@ let rerun
 const readlineSync = require('readline-sync');
 
 async function getInput() {
-    // username = readlineSync.question('Input Username : ');
-    // password = readlineSync.question('Input Password : ', {
-    //     hideEchoBack: true
-    // })// The typed text on screen is hidden by `*` (default).});
+    username = readlineSync.question('Input Username : ');
+    password = readlineSync.question('Input Password : ', {
+        hideEchoBack: true
+    })
+    // The typed text on screen is hidden by `*` (default).});
 
     // unit = await inquirer
     //     .prompt([
@@ -31,31 +32,7 @@ async function getInput() {
     //             }
     //         }
     //     ])
-    delay = await inquirer
-        .prompt([
-            {
-                type: 'number',
-                name: 'delay',
-                message: 'Waktu delay antar approve dalam miliseconds:',
-                filter(val) {
-                    return val;
-                }
-            }
-        ]).then((w) => {
-            return w.delay
-        })
-    pilihan = await inquirer
-        .prompt([
-            {
-                type: 'list',
-                name: 'shift',
-                message: 'Pilih shift diapprove :',
-                choices: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', 'All'],
-                filter(val) {
-                    return val;
-                },
-            },
-        ])
+    
 }
 async function callAxiosWithRetry(config, depth, failMassage) {
     const wait = (ms) => new Promise((res) => setTimeout(res, ms));
@@ -85,6 +62,7 @@ async function getRequestToken() {
     return { tokenbody, tokenheader };
 }
 async function getASPsession(tokenbody, tokenheader) {
+    await getInput()
     var data = qs.stringify({
         'ApplicationName': '',
         'CompanyCode': '1010',
@@ -227,6 +205,31 @@ async function main() {
     let aspsession = await getASPsession(tokenbody, tokenheader)
     if (aspsession != null) {
         console.log("Authentication Success".bgGreen)
+        delay = await inquirer
+        .prompt([
+            {
+                type: 'number',
+                name: 'delay',
+                message: 'Waktu delay antar approve dalam miliseconds:',
+                filter(val) {
+                    return val;
+                }
+            }
+        ]).then((w) => {
+            return w.delay
+        })
+         pilihan = await inquirer
+        .prompt([
+            {
+                type: 'list',
+                name: 'shift',
+                message: 'Pilih shift diapprove :',
+                choices: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', 'All'],
+                filter(val) {
+                    return val;
+                },
+            },
+        ])
         let recordObj = await getAllRecord(aspsession).then((res) => {
             console.log(`${res.data.length} equipment records received`)
             if (pilihan.shift !== "All") {
@@ -263,23 +266,14 @@ async function main() {
 
         }
     }
-    else console.log("Problem With authentication".red)
+    else {
+        
+        console.log("Problem With authentication".red)
+        await main();
+}
 
     console.log(`Job Done, took only ${(Date.now() - date) / 1000} Seconds 😍`.blue)
-    rerun = await inquirer
-        .prompt([
-            {
-                type: 'list',
-                name: 'choice',
-                message: 'Rerun JOB ?:',
-                choices: ['YES', 'NO'],
-                filter(val) {
-                    return val;
-                }
-            }
-        ]).then((w) => {
-            return w.choice
-        })
+    
 }
 (async function () {
     console.log(`
@@ -290,13 +284,26 @@ async function main() {
     ██████╦╝╚█████╔╝╚█████╔╝  ░░╚═╝░░░░╚═╝░░
     ╚═════╝░░╚════╝░░╚════╝░  ░░░░░░░░░░░░░░`.blue)
     console.log("Welcome to BOC ++ Approver")
-    username = readlineSync.question('Input Username : ');
-    password = readlineSync.question('Input Password : ', {
-        hideEchoBack: true
-    })
-    await getInput()
+    // username = readlineSync.question('Input Username : ');
+    // password = readlineSync.question('Input Password : ', {
+    //     hideEchoBack: true
+    // })
+    
     await main()
-
+    rerun = await inquirer
+    .prompt([
+        {
+            type: 'list',
+            name: 'choice',
+            message: 'Rerun JOB ?:',
+            choices: ['YES', 'NO'],
+            filter(val) {
+                return val;
+            }
+        }
+    ]).then((w) => {
+        return w.choice
+    })
     if (rerun === "YES") {
         await getInput()
         await main()
