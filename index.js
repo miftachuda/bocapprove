@@ -286,7 +286,7 @@ async function main() {
         
     }
         }
-        
+        kick()
     
     }
     else {
