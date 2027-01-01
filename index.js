@@ -4,35 +4,16 @@ var axios = require('axios');
 var qs = require('qs');
 var moment = require('moment');
 let nowdate = moment().format("yyyy-MM-DD");
-var username = "miftachul.huda";
-var password = "@syncfunti0n11"
 var delay = 2000;
-const linkedom = require('linkedom')
 require('colors')
 var pilihan;
 let rerun
 const readlineSync = require('readline-sync');
 
-async function getInput() {
-    username = readlineSync.question('Input Username : ');
-    password = readlineSync.question('Input Password : ', {
-        hideEchoBack: true
-    })
-    // The typed text on screen is hidden by `*` (default).});
-
-    // unit = await inquirer
-    //     .prompt([
-    //         {
-    //             type: 'list',
-    //             name: 'unit',
-    //             message: 'Pilih unit yang di approve :',
-    //             choices: ['002', '021', '022', '023', '024', '025', '041', 'All'],
-    //             filter(val) {
-    //                 return val;
-    //             }
-    //         }
-    //     ])
-    
+async function getCookieInput() {
+    let cookie = readlineSync.question('Input Cookie : ').trim();
+    cookie = cookie.replace(/^cookie:\s*/i, '').trim();
+    return cookie || null;
 }
 async function callAxiosWithRetry(config, depth, failMassage) {
     const wait = (ms) => new Promise((res) => setTimeout(res, ms));
@@ -46,61 +27,6 @@ async function callAxiosWithRetry(config, depth, failMassage) {
     }
 }
 
-async function getRequestToken() {
-    var config = {
-        method: 'get',
-        url: 'https://apps.pertamina.com/BOCPP-v2.0',
-        headers: {
-            'Host': 'apps.pertamina.com'
-        }
-    };
-    let response = await callAxiosWithRetry(config, 0, "Failed Get Token")
-    let dom = linkedom.parseHTML(response.data)
-    let tokenbody = dom.window.document.querySelectorAll('[name=__RequestVerificationToken]').item(0).value;
-    let cookieheader = response.headers['set-cookie'][0]
-    let tokenheader = cookieheader.split("; ")[0]
-    return { tokenbody, tokenheader };
-}
-async function getASPsession(tokenbody, tokenheader) {
-    await getInput()
-    var data = qs.stringify({
-        'ApplicationName': '',
-        'CompanyCode': '1010',
-        'DomainName': 'pertamina',
-        'GMTClient': '7',
-        'Password': password,
-        'Username': username,
-        '__RequestVerificationToken': tokenbody,
-        'selectCC': '1010,pertamina'
-    });
-    var config = {
-        method: 'post',
-        url: 'https://apps.pertamina.com/BOCPP-v2.0/Login/Index',
-        headers: {
-            'sec-ch-ua': '" Not;A Brand";v="99", "Microsoft Edge";v="97", "Chromium";v="97"',
-            'Accept': 'application/json, text/javascript, */*; q=0.01',
-            'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
-            'X-Requested-With': 'XMLHttpRequest',
-            'sec-ch-ua-mobile': '?0',
-            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/97.0.4692.71 Safari/537.36 Edg/97.0.1072.55',
-            'sec-ch-ua-platform': '"Windows"',
-            'Sec-Fetch-Site': 'same-origin',
-            'Sec-Fetch-Mode': 'cors',
-            'Sec-Fetch-Dest': 'empty',
-            'cookie': tokenheader
-        },
-        data: data
-    };
-
-    let response = await callAxiosWithRetry(config, 0, "Failed Get ASPSession")
-    let asptoken = (function () {
-        if (response.headers['set-cookie']) {
-            return response.headers['set-cookie'][0].split("; ")[0]
-        }
-        return null;
-    })()
-    return asptoken;
-}
 async function getAllRecord(aspsession, unit, shift) {
     var data = qs.stringify({
         'columns[0][data]': 'recordTimestamp',
@@ -153,7 +79,7 @@ async function getAllRecord(aspsession, unit, shift) {
     });
     var config = {
         method: 'post',
-        url: `https://apps.pertamina.com/BOCPP-v2.0/Record/loadData/?bocpp=boc&dateFrom=${nowdate}&dateTo=${nowdate}`,
+        url: `https://pm-one.patraniaga.com/Record/loadData/?bocpp=boc&dateFrom=${nowdate}&dateTo=${nowdate}`,
         headers: {
             'sec-ch-ua': '" Not;A Brand";v="99", "Microsoft Edge";v="97", "Chromium";v="97"',
             'Accept': 'application/json, text/javascript, */*; q=0.01',
@@ -165,7 +91,7 @@ async function getAllRecord(aspsession, unit, shift) {
             'Sec-Fetch-Site': 'same-origin',
             'Sec-Fetch-Mode': 'cors',
             'Sec-Fetch-Dest': 'empty',
-            'Host': 'apps.pertamina.com',
+            'Host': 'pm-one.patraniaga.com',
             'Cookie': aspsession
         },
         data: data
@@ -178,7 +104,7 @@ async function getAllRecord(aspsession, unit, shift) {
 async function approval(aspssesion, equipdata) {
     var config = {
         method: 'post',
-        url: 'https://apps.pertamina.com/BOCPP-v2.0/Record/Approved/?bocpp=boc&',
+        url: 'https://pm-one.patraniaga.com/Record/Approved/?bocpp=boc&',
         headers: {
             'sec-ch-ua': '" Not;A Brand";v="99", "Microsoft Edge";v="97", "Chromium";v="97"',
             'Accept': 'application/json, text/javascript, */*; q=0.01',
@@ -201,10 +127,9 @@ async function approval(aspssesion, equipdata) {
 async function main() {
     console.log("Starting... ", ``)
     var date = Date.now()
-    let { tokenbody, tokenheader } = await getRequestToken();
-    let aspsession = await getASPsession(tokenbody, tokenheader)
+    let aspsession = await getCookieInput();
     if (aspsession != null) {
-        console.log("Authentication Success".bgGreen)
+        console.log("Cookie Accepted".bgGreen)
         async function kick(){
             delay = await inquirer
         .prompt([
@@ -290,12 +215,11 @@ async function main() {
     
     }
     else {
-        
-        console.log("Problem With authentication".red)
+        console.log("Cookie cannot be empty".red)
         await main();
-}
+    }
 
-    
+
 }
 (async function () {
     console.log(`
@@ -306,12 +230,8 @@ async function main() {
     ██████╦╝╚█████╔╝╚█████╔╝  ░░╚═╝░░░░╚═╝░░
     ╚═════╝░░╚════╝░░╚════╝░  ░░░░░░░░░░░░░░`.blue)
     console.log("Welcome to BOC ++ Approver")
-    // username = readlineSync.question('Input Username : ');
-    // password = readlineSync.question('Input Password : ', {
-    //     hideEchoBack: true
-    // })
-    
+
     await main()
-    
+
 })()
 
